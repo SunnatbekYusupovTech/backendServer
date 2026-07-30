@@ -1,0 +1,49 @@
+# ============================================================
+# Render.com Deployment Configuration
+# ============================================================
+# Bu fayl Render platformasiga loyihani avtomatik deploy qilish
+# uchun kerak. Render bu faylni o'qib, serverni sozlaydi.
+# ============================================================
+
+services:
+  # ============================================================
+  # WEB SERVICE — Asosiy backend server
+  # ============================================================
+  - type: web
+    name: students-api           # Render dashboard'da ko'rinadigan nom
+    runtime: node                # Node.js runtime
+    region: frankfurt            # Eng yaqin server (Yevropa)
+    plan: free                   # Bepul reja (512 MB RAM, 0.1 CPU)
+
+    # ============================================================
+    # Build va Start sozlamalari
+    # ============================================================
+    buildCommand: npm install     # Paketlarni o'rnatish
+    startCommand: node src/index.js  # Serverni ishga tushirish
+
+    # ============================================================
+    # Environment variables (.env faylidagi maxfiy ma'lumotlar)
+    # MUHIM! Bu yerdagi qiymatlarni o'zingizning haqiqiy
+    # ma'lumotlaringiz bilan almashtiring!
+    # ============================================================
+    envVars:
+      # 1. MongoDB ulanish manzili
+      # Bepul MongoDB: https://mongodb.com da account ochib,
+      # Cluster yarating va "Connect" -> "Drivers" dan URI ni oling
+      - key: MONGO_URI
+        value: "mongodb+srv://username:password@cluster.mongodb.net/1-dars?retryWrites=true&w=majority"
+        sync: false  # Render dashboard'da o'zgartirish mumkin
+
+      # 2. JWT maxfiy kaliti (istalgan uzun matn)
+      # https://jwtsecret.com/ dan generatsiya qilish mumkin
+      - key: JWT_SECRET
+        value: "your-super-secret-jwt-key-change-this"
+        sync: false
+
+      # 3. Server porti (Render avtomatik beradi)
+      - key: PORT
+        value: "10000"
+
+      # 4. Muhit (development yoki production)
+      - key: NODE_ENV
+        value: "production"
